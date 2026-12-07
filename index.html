@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WatchPick</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0e0d12;--panel:#17151e;--line:#2a2733;--ink:#f3f0ea;--mute:#9a95a6;--acc:#ffcc33}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit}
+header{position:sticky;top:0;z-index:5;background:rgba(14,13,18,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px max(4vw,14px) 10px}
+.wrap{max-width:1240px;margin:0 auto}
+h1{margin:0;font-size:22px;font-weight:900;letter-spacing:-.02em}
+h1 span{color:var(--acc)}
+.tabs,.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-top:10px}
+.tabs::-webkit-scrollbar,.chips::-webkit-scrollbar{display:none}
+.tab{flex:none;border:0;background:none;padding:6px 2px;margin-right:14px;font-size:16px;font-weight:700;color:var(--mute);border-bottom:2px solid transparent;cursor:pointer}
+.tab.on{color:var(--ink);border-color:var(--acc)}
+.chip{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:6px 12px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:6px;min-height:34px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip img{width:18px;height:18px;border-radius:4px}
+.row{display:flex;gap:8px;padding-top:10px;flex-wrap:wrap}
+select{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:16px;min-height:40px}
+main{padding:18px max(4vw,14px) 60px;max-width:1240px;margin:0 auto}
+h2{font-size:17px;margin:4px 0 12px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.ghost{background:none;border:1px solid var(--line);border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer;color:var(--mute)}
+.pickrow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:30px;max-width:640px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px 12px}
+.card{cursor:pointer;background:none;border:0;padding:0;text-align:left;color:inherit}
+.poster{position:relative;aspect-ratio:2/3;border-radius:10px;overflow:hidden;background:var(--panel);display:flex;align-items:center;justify-content:center;color:var(--mute);font-size:12px}
+.poster img.p{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.score{position:absolute;left:6px;top:6px;background:rgba(0,0,0,.78);border-radius:6px;padding:1px 6px;font-size:12px;font-weight:700;color:var(--acc)}
+.provs{position:absolute;right:6px;bottom:6px;display:flex;gap:3px}
+.provs img{width:20px;height:20px;border-radius:5px;box-shadow:0 1px 4px #000}
+.t{font-weight:700;font-size:14px;margin-top:6px;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.m{color:var(--mute);font-size:12px}
+.more{display:block;margin:26px auto 0;padding:10px 26px;border-radius:99px;background:var(--panel);border:1px solid var(--line);cursor:pointer}
+.empty{color:var(--mute);padding:40px 0;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.78);z-index:10;display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.sheet{background:var(--panel);width:min(720px,100%);max-height:92vh;overflow-y:auto;border-radius:18px 18px 0 0}
+@media(min-width:720px){.modal{align-items:center}.sheet{border-radius:18px;overflow:hidden auto}}
+.hero{position:relative;aspect-ratio:16/9;background:#000}
+.hero img,.hero iframe{width:100%;height:100%;object-fit:cover;border:0;display:block}
+.close{position:absolute;right:10px;top:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(0,0,0,.65);font-size:18px;cursor:pointer;z-index:2;color:#fff}
+.body{padding:16px 18px 26px}
+.body h3{margin:0;font-size:22px;line-height:1.25}
+.orig{color:var(--mute);font-size:13px}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0}
+.fact{background:var(--bg);border-radius:8px;padding:4px 10px;font-size:13px;white-space:nowrap}
+.fact b{color:var(--acc)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+.btn{border:0;border-radius:10px;padding:10px 16px;font-weight:700;cursor:pointer;text-decoration:none;font-size:14px;min-height:42px;display:inline-flex;align-items:center}
+.btn.p{background:var(--acc);color:#111}
+.btn.s{background:var(--bg);color:var(--ink);border:1px solid var(--line)}
+.where{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.where span{display:flex;align-items:center;gap:6px;background:var(--bg);border-radius:8px;padding:4px 10px 4px 4px;font-size:13px}
+.where img{width:24px;height:24px;border-radius:6px}
+.ov{color:#d8d3dd;font-size:15px;margin:0}
+.foot{color:var(--mute);font-size:12px;text-align:center;padding:36px 0 0}
+@media(max-width:600px){.pickrow{gap:8px}.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 8px}.t{font-size:13px}}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.lang{border:1px solid var(--line);background:var(--panel);border-radius:99px;padding:5px 12px;font-size:13px;cursor:pointer;min-height:34px}
+.score.few{color:var(--mute);font-weight:500}
+.fact.warn{color:var(--mute)}
+.hot{position:absolute;right:6px;top:6px;background:#e5484d;color:#fff;border-radius:6px;padding:1px 7px;font-size:11px;font-weight:700}
+.fact.hotf{background:#e5484d;color:#fff}
+.hot.rise{background:#ff8a00}.fact.risef{background:#ff8a00;color:#111}
+.t10{margin-bottom:30px}
+.t10 .chips{padding-top:0;margin-bottom:12px}
+.t10row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:8px;scrollbar-width:thin}
+.t10row>.card{flex:none;width:132px;scroll-snap-align:start}
+.rk{position:absolute;left:6px;bottom:4px;font-size:46px;font-weight:900;line-height:1;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.9),0 0 2px #000}
+.t10 .sub{color:var(--mute);font-size:12px;font-weight:400}
+.ext{display:flex;gap:6px;flex-wrap:wrap}
+.seg{display:flex;border:1px solid var(--line);border-radius:99px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;padding:5px 11px;font-size:13px;font-weight:700;color:var(--mute);cursor:pointer;min-height:34px}
+.seg button.on{background:var(--acc);color:#111}
+.set label{display:block;font-weight:700;margin:16px 0 6px}
+.set input{width:100%;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:16px/1.4 ui-monospace,Menlo,monospace;color:var(--ink)}
+.set input:focus,select:focus,button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.set .m{margin-top:6px}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="top">
+    <h1>Watch<span>Pick</span></h1>
+    <div style="display:flex;gap:6px;align-items:center"><div class="seg" id="country" role="group" aria-label="Country"><button data-c="SG">SG</button><button data-c="KR">KR</button></div><button class="lang" id="lang"></button><button class="lang" id="gear" aria-label="Settings">⚙</button></div>
+  </div>
+  <nav class="tabs" id="tabs"></nav>
+  <div class="chips" id="chips"></div>
+  <div class="row">
+    <select id="genre" aria-label="Genre"></select>
+    <select id="sort" aria-label="Sort"></select>
+    <select id="origin" aria-label="Country"></select>
+  </div>
+</div></header>
+
+<main>
+  <section class="t10" id="t10Sec" hidden>
+    <h2><span id="t10Title"></span> <span class="sub" id="t10Week"></span></h2>
+    <div class="chips" id="regions"></div>
+    <div class="t10row" id="t10"></div>
+  </section>
+  <section id="pickSec">
+    <h2><span id="pickTitle"></span> <button class="ghost" id="reroll"></button></h2>
+    <div class="pickrow" id="picks"></div>
+  </section>
+  <section>
+    <h2 id="listTitle"></h2>
+    <div class="grid" id="grid"></div>
+    <div class="empty" id="status"></div>
+    <button class="more" id="more" hidden></button>
+  </section>
+  <p class="foot" id="foot"></p>
+</main>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script>
+{
+/* API keys live only in this browser's storage, entered once in Settings. Never commit them. */
+const store={get:k=>{try{return localStorage.getItem(k)||''}catch(e){return ''}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let KEY=store.get('wp-tmdb'),OMDB_KEY=store.get('wp-omdb');
+let REGION=store.get('wp-country')==='KR'?'KR':'SG';
+const API='https://api.themoviedb.org/3',IMG='https://image.tmdb.org/t/p/';
+
+const TXT={
+  en:{all:'All',allGenres:'All genres',pop:'Popular',hot:'Trending now',rate:'Top rated',new:'Newest',trend:'Trending',trendNote:'Trending this week',rise:'Rising',riseNote:'Rising fast today',t10:k=>`Netflix Top 10 · ${k==='movie'?'Movies':'Shows'}`,week:w=>`Week of ${w}`,regions:{GLOBAL:'Global',KR:'Korea',SG:'Singapore',US:'US'},weeksIn:n=>`${n} weeks in Top 10`,allC:'All countries',ko:'Korean',hw:'Hollywood',
+      picks:"Today's 3 picks",shuffle:'Shuffle',loading:'Loading…',none:'Nothing matches these filters',more:'Load more',
+      err:'Could not load. Check your internet connection or API key',season:n=>`Season ${n}`,perEp:'per ep',
+      eps:(s,e)=>`${s} season${s>1?'s':''} · ${e} eps`,votes:n=>`${n} votes`,few:'Few ratings',fewNote:n=>`Only ${n} votes, score may be unreliable`,
+      trailer:'▶ Watch trailer',yt:'Open on YouTube',noTr:'No trailer available',noProv:c=>`Not on a subscription service in ${c}`,cn:{SG:'Singapore',KR:'Korea'},
+      noOv:'No overview available',close:'Close',detailErr:'Could not load details',noPoster:'No poster',
+      foot:c=>`This product uses the TMDB API but is not endorsed or certified by TMDB. Availability based on ${c} subscriptions.`,
+      switchTo:'한국어',setT:'Settings',setIntro:'Paste your API keys once. They are saved only in this browser and never uploaded anywhere.',tmdbL:'TMDB API key (required)',omdbL:'OMDb API key (optional, adds IMDb and Rotten Tomatoes)',save:'Save',needKey:'Add your TMDB key in Settings to start',tabs:{movie:'Movies',us:'US Series',kdrama:'K-Drama',variety:'K-Variety'},
+      hm:(h,m)=>`${h}h${m?` ${m}m`:''}`,m:m=>`${m}m`},
+  ko:{all:'전체',allGenres:'모든 장르',pop:'인기순',hot:'요즘 많이 보는 중',rate:'평점 높은 순',new:'최신순',trend:'요즘 인기',trendNote:'이번 주 많이 보는 중',rise:'급상승',riseNote:'오늘 급상승 중',t10:k=>`넷플릭스 Top 10 · ${k==='movie'?'영화':'시리즈'}`,week:w=>`${w} 주간`,regions:{GLOBAL:'전 세계',KR:'한국',SG:'싱가포르',US:'미국'},weeksIn:n=>`Top 10 ${n}주째`,allC:'전체 국가',ko:'한국 영화',hw:'할리우드',
+      picks:'오늘의 추천 3',shuffle:'다시 뽑기',loading:'불러오는 중…',none:'조건에 맞는 작품이 없어요',more:'더 보기',
+      err:'불러오지 못했어요. 인터넷 연결이나 API 키를 확인해줘',season:n=>`시즌 ${n}`,perEp:'회당',
+      eps:(s,e)=>`시즌 ${s} · ${e}화`,votes:n=>`${n}명 평가`,few:'평가 부족',fewNote:n=>`평가 ${n}명뿐이라 점수가 정확하지 않을 수 있어요`,
+      trailer:'▶ 트레일러 보기',yt:'유튜브에서 열기',noTr:'등록된 트레일러가 없어요',noProv:c=>`${c} 구독 서비스에 없음`,cn:{SG:'싱가포르',KR:'한국'},
+      noOv:'줄거리 정보가 없어요',close:'닫기',detailErr:'상세 정보를 불러오지 못했어요',noPoster:'포스터 없음',
+      foot:c=>`This product uses the TMDB API but is not endorsed or certified by TMDB. ${c} 구독 기준`,
+      switchTo:'English',setT:'설정',setIntro:'API 키를 한 번만 넣어줘. 이 브라우저에만 저장되고 어디에도 올라가지 않아.',tmdbL:'TMDB API 키 (필수)',omdbL:'OMDb API 키 (선택, IMDb와 로튼토마토 점수 추가)',save:'저장',needKey:'설정에서 TMDB 키를 넣으면 시작돼',tabs:{movie:'영화',us:'미드',kdrama:'K드라마',variety:'예능'},
+      hm:(h,m)=>`${h}시간${m?` ${m}분`:''}`,m:m=>`${m}분`}
+};
+
+/* services shown per country; ids are looked up from TMDB at runtime, fb is used only if that lookup fails */
+const CATALOG={
+  SG:[
+    {id:'netflix',name:'Netflix',re:/^netflix$/i,fb:[8]},
+    {id:'prime',name:'Prime Video',re:/prime video/i,fb:[119,9]},
+    {id:'disney',name:'Disney+',re:/disney/i,fb:[337]},
+    {id:'hbo',name:'HBO',re:/hbo|^max$/i,fb:[1899,384]}
+  ],
+  KR:[
+    {id:'netflix',name:'Netflix',re:/^netflix$/i,fb:[8]},
+    {id:'tving',name:'TVING',re:/tving/i,fb:[]},
+    {id:'coupang',name:'Coupang Play',re:/coupang/i,fb:[]},
+    {id:'wavve',name:'Wavve',re:/wavve/i,fb:[]},
+    {id:'disney',name:'Disney+',re:/disney/i,fb:[337]},
+    {id:'watcha',name:'Watcha',re:/watcha/i,fb:[]}
+  ]
+};
+let SERVICES=CATALOG[REGION];
+/* min: vote_count floor for the list per sort. show: votes needed before a score is trusted */
+const TABS=[
+  {id:'movie',type:'movie',min:{pop:100,hot:0,rate:500,new:10},show:50},
+  {id:'us',type:'tv',q:{with_original_language:'en',without_genres:'10764,10767,10763'},min:{pop:50,hot:0,rate:200,new:3},show:30},
+  {id:'kdrama',type:'tv',q:{with_original_language:'ko',without_genres:'10764,10767,10763,16'},min:{pop:10,hot:0,rate:40,new:0},show:20},
+  {id:'variety',type:'tv',q:{with_original_language:'ko',with_genres:'10764|10767'},min:{pop:0,hot:0,rate:10,new:0},show:20,noGenre:true}
+];
+let lang='en';
+try{lang=localStorage.getItem('wp-lang')||'en';}catch(e){}
+const T=()=>TXT[lang],APILANG=()=>lang==='ko'?'ko-KR':'en-US';
+
+const st={tab:TABS[0],svc:'all',page:1,total:1,items:[]};
+const prov={},logos={},genres={movie:[],tv:[]},trend=new Set(),weekRank={},dayRank={};
+let top10=null,region='GLOBAL',t10Items=[];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=new Date().toISOString().slice(0,10);
+
+async function api(path,params={}){
+  const u=new URL(API+path);
+  u.searchParams.set('api_key',KEY);
+  u.searchParams.set('language',params.language||APILANG());
+  for(const [k,v] of Object.entries(params))if(k!=='language'&&v!==''&&v!=null)u.searchParams.set(k,v);
+  const r=await fetch(u);
+  if(!r.ok)throw new Error(r.status);
+  return r.json();
+}
+
+async function loadProviders(){
+  SERVICES=CATALOG[REGION];
+  for(const k in logos)delete logos[k];
+  for(const s of SERVICES)prov[s.id]=new Set();
+  try{
+    const [m,t]=await Promise.all([api('/watch/providers/movie',{watch_region:REGION}),api('/watch/providers/tv',{watch_region:REGION})]);
+    for(const p of [...m.results,...t.results])for(const s of SERVICES)if(s.re.test(p.provider_name)){prov[s.id].add(p.provider_id);logos[s.id]=logos[s.id]||p.logo_path;}
+  }catch(e){}
+  for(const s of SERVICES)if(!prov[s.id].size)s.fb.forEach(i=>prov[s.id].add(i));
+  SERVICES=SERVICES.filter(s=>prov[s.id].size);
+}
+const allIds=()=>SERVICES.flatMap(s=>[...prov[s.id]]);
+const svcOf=pid=>SERVICES.find(s=>prov[s.id].has(pid));
+
+async function loadTrending(){
+  try{
+    const reqs=[];
+    for(const ty of ['movie','tv'])for(const p of [1,2,3]){
+      reqs.push(api(`/trending/${ty}/week`,{page:p}).then(r=>r.results.forEach((x,i)=>{trend.add(ty+':'+x.id);weekRank[ty+':'+x.id]=(p-1)*20+i+1;})));
+      reqs.push(api(`/trending/${ty}/day`,{page:p}).then(r=>r.results.forEach((x,i)=>{dayRank[ty+':'+x.id]=(p-1)*20+i+1;})));
+    }
+    await Promise.all(reqs);
+  }catch(e){}
+}
+const isHot=it=>trend.has(it.type+':'+it.id);
+/* rising: in today's top 40 and at least 15 places higher than this week's rank (or not in the weekly list yet) */
+const isRising=it=>{const k=it.type+':'+it.id,d=dayRank[k],w=weekRank[k];return !!d&&d<=40&&(!w||w-d>=15);};
+
+async function loadGenres(){
+  try{
+    const [m,t]=await Promise.all([api('/genre/movie/list'),api('/genre/tv/list')]);
+    genres.movie=m.genres;genres.tv=t.genres;
+  }catch(e){}
+}
+
+function opts(el,list,keep){
+  const cur=el.value;
+  el.innerHTML=list.map(([v,l])=>`<option value="${esc(v)}">${esc(l)}</option>`).join('');
+  if(keep&&[...el.options].some(o=>o.value===cur))el.value=cur;
+}
+function renderStatic(){
+  const t=T();
+  document.documentElement.lang=lang;
+  $('lang').textContent=t.switchTo;
+  for(const b of $('country').children)b.classList.toggle('on',b.dataset.c===REGION);
+  $('pickTitle').textContent=t.picks;$('reroll').textContent=t.shuffle;
+  $('more').textContent=t.more;$('foot').textContent=t.foot(t.cn[REGION]);
+  opts($('sort'),[['pop',t.pop],['hot',t.hot],['rate',t.rate],['new',t.new]],true);
+  opts($('origin'),[['',t.allC],['ko',t.ko],['en',t.hw]],true);
+}
+function renderTabs(){
+  const t=T();
+  $('tabs').innerHTML=TABS.map(x=>`<button class="tab${x===st.tab?' on':''}" data-t="${x.id}">${t.tabs[x.id]}</button>`).join('');
+  $('chips').innerHTML=[{id:'all',name:t.all},...SERVICES].map(s=>`<button class="chip${s.id===st.svc?' on':''}" data-s="${s.id}">${logos[s.id]?`<img src="${IMG}w92${esc(logos[s.id])}" alt="">`:''}${esc(s.name)}</button>`).join('');
+  const g=(st.tab.type==='movie'?genres.movie:genres.tv).filter(x=>!(st.tab.type==='tv'&&[10764,10767,10763].includes(x.id)));
+  opts($('genre'),[['',t.allGenres],...g.map(x=>[x.id,x.name])],true);
+  $('genre').hidden=!!st.tab.noGenre;
+  $('origin').hidden=st.tab.type!=='movie';
+  renderTop10();
+}
+
+async function loadTop10(){
+  try{const r=await fetch('data/top10.json',{cache:'no-cache'});if(r.ok)top10=await r.json();}catch(e){}
+  try{region=localStorage.getItem('wp-region')||region;}catch(e){}
+}
+function renderTop10(){
+  const t=T(),kind=st.tab.type,data=top10?.regions;
+  if(!data||!data[region]){$('t10Sec').hidden=true;return;}
+  $('t10Sec').hidden=false;
+  $('t10Title').textContent=t.t10(kind);
+  $('t10Week').textContent=t.week(data[region].week);
+  $('regions').innerHTML=Object.keys(t.regions).filter(r=>data[r]).map(r=>`<button class="chip${r===region?' on':''}" data-r="${r}">${esc(t.regions[r])}</button>`).join('');
+  t10Items=(data[region][kind]||[]).filter(x=>x.id).map(x=>({...x,title:lang==='ko'?x.name_ko:x.name_en,name:lang==='ko'?x.name_ko:x.name_en,release_date:x.date,svcs:SERVICES.filter(s=>s.id==='netflix')}));
+  $('t10').innerHTML=t10Items.map((x,k)=>card(x,null,k)).join('');
+}
+
+function buildQuery(){
+  const isM=st.tab.type==='movie',sort=$('sort').value,dateKey=isM?'primary_release_date':'first_air_date';
+  const ids=st.svc==='all'?allIds():[...prov[st.svc]];
+  const q={watch_region:REGION,with_watch_monetization_types:'flatrate',with_watch_providers:ids.join('|'),page:st.page,[dateKey+'.lte']:today,...(st.tab.q||{})};
+  q.sort_by=sort==='rate'?'vote_average.desc':sort==='new'?dateKey+'.desc':'popularity.desc';
+  if(sort==='hot')q[dateKey+'.gte']=new Date(Date.now()-150*864e5).toISOString().slice(0,10);
+  q['vote_count.gte']=st.tab.min[sort];
+  if(!st.tab.noGenre&&$('genre').value)q.with_genres=$('genre').value;
+  if(isM&&$('origin').value)q.with_original_language=$('origin').value;
+  return q;
+}
+
+/* Bayesian average: pulls low-vote scores toward the typical score so 3 votes of 10 can't beat 5,000 votes of 8.4 */
+const weighted=it=>{const v=it.vote_count||0,m=st.tab.show*4,C=6.8;return (v/(v+m))*(it.vote_average||0)+(m/(v+m))*C;};
+const trusted=it=>(it.vote_count||0)>=st.tab.show;
+
+async function enrich(it){
+  try{
+    const d=await api(`/${st.tab.type}/${it.id}`,{append_to_response:'watch/providers'});
+    const fr=d['watch/providers']?.results?.[REGION]?.flatrate||[];
+    const seen=new Set();
+    it.svcs=fr.map(p=>svcOf(p.provider_id)).filter(s=>s&&!seen.has(s.id)&&seen.add(s.id));
+    if(st.tab.type==='movie')it.rt=d.runtime;
+    else{it.rt=d.episode_run_time?.[0]||d.last_episode_to_air?.runtime;it.seasons=d.number_of_seasons;}
+  }catch(e){it.svcs=[];}
+  it.type=st.tab.type;
+  return it;
+}
+
+const mins=m=>m?(m>=60?T().hm(Math.floor(m/60),m%60):T().m(m)):'';
+function meta(it){
+  const parts=[(it.release_date||it.first_air_date||'').slice(0,4)];
+  if(it.type==='tv'&&it.seasons)parts.push(T().season(it.seasons));
+  if(it.rt)parts.push(it.type==='tv'?`${mins(it.rt)} ${T().perEp}`:mins(it.rt));
+  return parts.filter(Boolean).join(' · ');
+}
+function badge(it){
+  const hot=isRising(it)?`<span class="hot rise">${esc(T().rise)}</span>`:isHot(it)?`<span class="hot">${esc(T().trend)}</span>`:'';
+  if(trusted(it))return `<span class="score">★ ${it.vote_average.toFixed(1)}</span>`+hot;
+  return hot||(it.vote_count?`<span class="score few">${esc(T().few)}</span>`:'');
+}
+function card(it,i,k){
+  return `<button class="card" ${k!=null?`data-k="${k}"`:`data-i="${i}"`}>
+    <div class="poster">${it.poster_path?`<img class="p" loading="lazy" src="${IMG}w342${esc(it.poster_path)}" alt="">`:esc(T().noPoster)}
+      ${badge(it)}
+      ${it.rank&&k!=null?`<span class="rk">${it.rank}</span>`:''}
+      <span class="provs">${(it.svcs||[]).map(s=>logos[s.id]?`<img src="${IMG}w92${esc(logos[s.id])}" alt="${esc(s.name)}">`:'').join('')}</span>
+    </div>
+    <div class="t">${esc(it.title||it.name)}</div><div class="m">${esc(meta(it))}</div></button>`;
+}
+
+function renderPicks(){
+  const pool=st.items.filter(x=>x.poster_path&&trusted(x)&&weighted(x)>=7);
+  const src=(pool.length>=3?pool:st.items.filter(x=>x.poster_path).sort((a,b)=>weighted(b)-weighted(a)).slice(0,8)).slice();
+  for(let i=src.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[src[i],src[j]]=[src[j],src[i]];}
+  const picks=src.slice(0,3);
+  $('picks').innerHTML=picks.map(p=>card(p,st.items.indexOf(p))).join('');
+  $('pickSec').hidden=!picks.length;
+}
+
+let loadId=0;
+async function load(reset){
+  const my=++loadId;
+  if(reset){st.page=1;st.items=[];$('grid').innerHTML='';$('picks').innerHTML='';}
+  $('status').hidden=false;$('status').textContent=T().loading;$('more').hidden=true;
+  try{
+    const r=await api(`/discover/${st.tab.type}`,buildQuery());
+    const items=await Promise.all(r.results.map(enrich));
+    if(my!==loadId)return;
+    const start=st.items.length;
+    st.items.push(...items);st.total=r.total_pages;
+    $('grid').insertAdjacentHTML('beforeend',items.map((it,k)=>card(it,start+k)).join(''));
+    if(reset)renderPicks();
+    $('listTitle').textContent=`${T().tabs[st.tab.id]} · ${$('sort').selectedOptions[0].text}`;
+    $('status').hidden=!!st.items.length;
+    $('status').textContent=T().none;
+    $('more').hidden=st.page>=st.total;
+  }catch(e){
+    if(my!==loadId)return;
+    $('status').textContent=`${T().err} (${e.message})`;
+  }
+}
+
+async function openDetail(it){
+  const sheet=$('sheet'),t=T();
+  $('modal').classList.add('open');document.body.style.overflow='hidden';
+  sheet.innerHTML=`<div class="body">${esc(t.loading)}</div>`;
+  try{
+    const d=await api(`/${it.type}/${it.id}`,{append_to_response:'videos,external_ids,watch/providers',include_video_language:lang==='ko'?'ko,en,null':'en,null'});
+    let ov=d.overview;
+    if(!ov&&lang==='ko'){try{ov=(await api(`/${it.type}/${it.id}`,{language:'en-US'})).overview;}catch(e){}}
+    const vids=(d.videos?.results||[]).filter(v=>v.site==='YouTube');
+    const tr=vids.find(v=>v.type==='Trailer'&&v.iso_639_1===lang)||vids.find(v=>v.type==='Trailer')||vids.find(v=>v.type==='Teaser')||vids[0];
+    const imdb=d.external_ids?.imdb_id;
+    const fr=d['watch/providers']?.results?.[REGION]?.flatrate||[];
+    const title=d.title||d.name,orig=d.original_title||d.original_name;
+    const rt=it.type==='movie'?d.runtime:(d.episode_run_time?.[0]||d.last_episode_to_air?.runtime);
+    const ok=(d.vote_count||0)>=st.tab.show;
+    const facts=[
+      isRising(it)?`<span class="fact risef">${esc(t.riseNote)}</span>`:isHot(it)?`<span class="fact hotf">${esc(t.trendNote)}</span>`:'',
+      it.weeks?`<span class="fact">${esc(t.weeksIn(it.weeks))}</span>`:'',
+      '<span class="ext" id="ext"></span>',
+      d.vote_count?(ok?`<span class="fact">TMDB <b>★ ${d.vote_average.toFixed(1)}</b> (${esc(t.votes(d.vote_count.toLocaleString()))})</span>`
+                      :`<span class="fact warn">TMDB ★ ${d.vote_average.toFixed(1)} · ${esc(t.fewNote(d.vote_count))}</span>`):'',
+      rt?`<span class="fact">${esc(it.type==='tv'?`${mins(rt)} ${t.perEp}`:mins(rt))}</span>`:'',
+      it.type==='tv'&&d.number_of_seasons?`<span class="fact">${esc(t.eps(d.number_of_seasons,d.number_of_episodes))}</span>`:'',
+      `<span class="fact">${esc((d.release_date||d.first_air_date||'').slice(0,4))}</span>`,
+      ...(d.genres||[]).map(g=>`<span class="fact">${esc(g.name)}</span>`)
+    ].join('');
+    sheet.innerHTML=`<div class="hero" id="hero"><button class="close" id="x" aria-label="${esc(t.close)}">✕</button>
+        ${d.backdrop_path?`<img src="${IMG}w780${esc(d.backdrop_path)}" alt="">`:''}</div>
+      <div class="body">
+        <h3>${esc(title)}</h3>${orig&&orig!==title?`<div class="orig">${esc(orig)}</div>`:''}
+        <div class="facts">${facts}</div>
+        <div class="where">${fr.map(p=>`<span><img src="${IMG}w92${esc(p.logo_path)}" alt="">${esc(p.provider_name)}</span>`).join('')||`<span style="padding:4px 10px">${esc(t.noProv(t.cn[REGION]))}</span>`}</div>
+        <div class="btns">
+          ${tr?`<button class="btn p" id="play">${esc(t.trailer)}</button><a class="btn s" href="https://www.youtube.com/watch?v=${esc(tr.key)}" target="_blank" rel="noopener">${esc(t.yt)}</a>`:`<span class="m">${esc(t.noTr)}</span>`}
+          ${imdb?`<a class="btn s" href="https://www.imdb.com/title/${esc(imdb)}/" target="_blank" rel="noopener">IMDb</a>`:''}
+        </div>
+        <p class="ov">${esc(ov||t.noOv)}</p>
+      </div>`;
+    $('x').onclick=close;
+    if(OMDB_KEY&&imdb)fetch(`https://www.omdbapi.com/?i=${encodeURIComponent(imdb)}&apikey=${OMDB_KEY}`).then(r=>r.json()).then(o=>{
+      const el=$('ext');if(!el||o.Response==='False')return;
+      const rt=(o.Ratings||[]).find(x=>x.Source==='Rotten Tomatoes');
+      el.innerHTML=(o.imdbRating&&o.imdbRating!=='N/A'?`<span class="fact">IMDb <b>★ ${esc(o.imdbRating)}</b> (${esc(o.imdbVotes)})</span>`:'')+(rt?`<span class="fact">Rotten Tomatoes <b>${esc(rt.Value)}</b></span>`:'')+(o.Metascore&&o.Metascore!=='N/A'?`<span class="fact">Metacritic <b>${esc(o.Metascore)}</b></span>`:'');
+    }).catch(()=>{});
+    if(tr)$('play').onclick=()=>{$('hero').innerHTML=`<button class="close" id="x2" aria-label="${esc(t.close)}">✕</button><iframe src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(tr.key)}?autoplay=1&rel=0" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;$('x2').onclick=close;};
+  }catch(e){
+    sheet.innerHTML=`<div class="body">${esc(t.detailErr)} (${esc(e.message)}) <button class="btn s" id="x">${esc(t.close)}</button></div>`;
+    $('x').onclick=close;
+  }
+}
+function openSettings(){
+  const t=T();
+  $('modal').classList.add('open');document.body.style.overflow='hidden';
+  $('sheet').innerHTML=`<div class="body set"><h3>${esc(t.setT)}</h3><p class="m">${esc(t.setIntro)}</p>
+    <label for="kT">${esc(t.tmdbL)}</label><input id="kT" autocomplete="off" spellcheck="false">
+    <label for="kO">${esc(t.omdbL)}</label><input id="kO" autocomplete="off" spellcheck="false">
+    <div class="btns"><button class="btn p" id="kSave">${esc(t.save)}</button><button class="btn s" id="kClose">${esc(t.close)}</button></div></div>`;
+  $('kT').value=KEY;$('kO').value=OMDB_KEY;
+  $('kClose').onclick=close;
+  $('kSave').onclick=()=>{
+    const had=!!KEY;KEY=$('kT').value.trim();OMDB_KEY=$('kO').value.trim();
+    store.set('wp-tmdb',KEY);store.set('wp-omdb',OMDB_KEY);close();
+    if(KEY&&!had)start();
+  };
+}
+function close(){$('modal').classList.remove('open');$('sheet').innerHTML='';document.body.style.overflow='';}
+
+$('lang').addEventListener('click',async()=>{
+  lang=lang==='en'?'ko':'en';
+  try{localStorage.setItem('wp-lang',lang);}catch(e){}
+  renderStatic();if(!KEY){$('status').textContent=T().needKey;return;}await loadGenres();renderTabs();load(true);
+});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;st.tab=TABS.find(t=>t.id===b.dataset.t);$('genre').value='';renderTabs();load(true);});
+$('chips').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;st.svc=b.dataset.s;renderTabs();load(true);});
+['genre','sort','origin'].forEach(id=>$(id).addEventListener('change',()=>load(true)));
+$('more').addEventListener('click',()=>{st.page++;load(false);});
+$('reroll').addEventListener('click',renderPicks);
+document.querySelector('main').addEventListener('click',e=>{const c=e.target.closest('.card');if(!c)return;openDetail(c.dataset.k!=null?t10Items[+c.dataset.k]:st.items[+c.dataset.i]);});
+$('regions').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;region=b.dataset.r;try{localStorage.setItem('wp-region',region);}catch(err){}renderTop10();});
+$('modal').addEventListener('click',e=>{if(e.target.id==='modal')close();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close();});
+
+$('gear').addEventListener('click',openSettings);
+$('country').addEventListener('click',async e=>{
+  const b=e.target.closest('[data-c]');if(!b||b.dataset.c===REGION)return;
+  REGION=b.dataset.c;store.set('wp-country',REGION);
+  st.svc='all';region=REGION;store.set('wp-region',region);
+  renderStatic();if(!KEY)return;
+  $('grid').innerHTML='';$('picks').innerHTML='';$('status').hidden=false;$('status').textContent=T().loading;
+  await loadProviders();renderTabs();load(true);
+});
+async function start(){
+  $('status').textContent=T().loading;
+  await Promise.all([loadProviders(),loadGenres(),loadTrending(),loadTop10()]);renderTabs();load(true);
+}
+renderStatic();
+if(KEY)start();else{$('status').textContent=T().needKey;$('pickSec').hidden=true;openSettings();}
+}
+</script>
+</body>
+</html>
